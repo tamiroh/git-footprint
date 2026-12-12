@@ -1,5 +1,5 @@
 {
-  "args": ["--fail-on", "info"],
+  "args": ["--fail-on", "info", "--allow-unsupported-extension", ".docx"],
   "exit": 1,
   "steps": [
     {

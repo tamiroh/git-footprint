@@ -23,9 +23,9 @@ type Result struct {
 	Scanned   int            // blobs fed
 }
 
-func (r Result) Worst() (found bool, level rule.Level) {
-	for _, n := range r.Unclaimed {
-		if n > 0 {
+func (r Result) Worst(allowedUnsupported map[string]bool) (found bool, level rule.Level) {
+	for ext, n := range r.Unclaimed {
+		if n > 0 && !allowedUnsupported[ext] {
 			found = true
 			level = rule.Info
 			break

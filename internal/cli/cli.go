@@ -30,6 +30,14 @@ func Run(args []string) int {
 	flags := flag.NewFlagSet("git-footprint", flag.ContinueOnError)
 	var allowed identity.AllowList
 	flags.Var(&allowed, "allow-identity", "allow Name <email>; repeat for each identity (warn on all others)")
+	allowedUnsupported := make(map[string]bool)
+	flags.Func("allow-unsupported-extension", "exclude unsupported files with this `extension` (e.g. .hdr) from --fail-on; repeatable, case-insensitive", func(ext string) error {
+		if len(ext) < 2 || filepath.Ext(ext) != ext {
+			return errors.New("want an extension like .hdr")
+		}
+		allowedUnsupported[strings.ToLower(ext)] = true
+		return nil
+	})
 	noColor := flags.Bool("no-color", false, "never colourise output")
 	forceColor := flags.Bool("color", false, "colourise output even when not a terminal")
 	noPager := flags.Bool("no-pager", false, "do not page output through $PAGER")
@@ -106,7 +114,7 @@ func Run(args []string) int {
 		fmt.Fprintln(os.Stderr, "blob scan incomplete:", scanErr)
 		return 2 // an incomplete scan can't answer --fail-on
 	}
-	found, level := result.Worst()
+	found, level := result.Worst(allowedUnsupported)
 	switch strings.ToLower(*failOn) {
 	case "warn":
 		if level >= rule.Warn {

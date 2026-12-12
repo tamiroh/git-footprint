@@ -1,0 +1,10 @@
+{
+  "args": ["--fail-on", "info", "--allow-unsupported-extension", ".hDr"],
+  "exit": 1,
+  "steps": [
+    {"write": {"path": "sky.HDR", "content": "sky\u0000format"}},
+    {"write": {"path": "unknown.bin", "content": "unknown\u0000format"}},
+    {"git": ["add", "."]},
+    {"git": ["commit", "-m", "Add unsupported files"]}
+  ]
+}
